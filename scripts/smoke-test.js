@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { generateSite } from '../src/generator.js';
+import { slugifyRepo } from '../src/utils.js';
 
 const tempOut = path.resolve('.tmp-smoke-dist');
 await generateSite([path.resolve('.')], tempOut, {
@@ -8,7 +9,8 @@ await generateSite([path.resolve('.')], tempOut, {
   categories: ['tools', 'documentation']
 });
 
-const slug = 'ithildin';
+// The slug is the checkout folder's name, which differs between clones and worktrees.
+const slug = slugifyRepo(path.resolve('.'));
 
 const required = [
   path.join(tempOut, 'index.html'),
