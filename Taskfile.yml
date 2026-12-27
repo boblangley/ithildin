@@ -1,0 +1,79 @@
+version: "3"
+
+# The same task name means the same thing in every repository. The table of
+# names is in the repository standard, under Automation.
+
+tasks:
+  default:
+    desc: List the tasks
+    cmds:
+      - task --list
+    silent: true
+
+  deps:
+    desc: Install the dependencies exactly as locked
+    cmds:
+      - npm ci
+
+  setup:
+    desc: Install the dependencies and the git hooks
+    cmds:
+      - task: deps
+      - npx --no lefthook install
+
+  test:
+    desc: Run the full test suite
+    cmds:
+      - npm test
+
+  lint:
+    desc: Check the code and its formatting, changing nothing
+    cmds:
+      - npx --no biome check .
+      - npx --no knip
+      - npx --no rumdl check .
+      - npx --no ryl check .
+      - npx --no ryl format --check .
+      - node scripts/check-licenses.js
+
+  lint:commit-msg:
+    silent: true
+    desc: Check a commit message follows Conventional Commits
+    # The commit-msg hook passes the path of the message file as CLI_ARGS.
+    cmds:
+      - |
+          subject=$(head -n 1 {{.CLI_ARGS}})
+          case "$subject" in Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;; esac
+          if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'; then
+            echo "The commit message does not follow Conventional Commits: $subject" >&2
+            exit 1
+          fi
+
+  format:
+    desc: Rewrite files to the repository's formatting
+    cmds:
+      - npx --no biome check --write .
+      - npx --no rumdl fmt .
+      - npx --no ryl format .
+
+  build:
+    desc: Build this repository's own documentation site into dist/
+    cmds:
+      - npm run build:dist
+
+  audit:
+    desc: Check the locked dependencies for known vulnerabilities (needs the network)
+    cmds:
+      - npm audit
+
+  publish:
+    desc: Publish the package to GitHub Packages; CI runs this on a release tag
+    cmds:
+      - npm publish
+
+  check:
+    desc: Run everything CI runs, before pushing
+    cmds:
+      - task: lint
+      - task: test
+      - task: build
