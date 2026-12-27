@@ -1,0 +1,4 @@
+$schema: https://refinery.systems/ontology/term
+title: Manifest
+description: >-
+  The manifest.json file that lists the repositories the site's root index shows. Its shape is set by manifest.schema.json. The CLI writes the schema but not the manifest, which the site's owner assembles from repository metadata.

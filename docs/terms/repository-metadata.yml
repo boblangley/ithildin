@@ -1,0 +1,4 @@
+$schema: https://refinery.systems/ontology/term
+title: Repository metadata
+description: >-
+  The metadata.json file Ithildin writes for one repository: its slug, name and categories, and its description and tags when given.

@@ -1,0 +1,4 @@
+$schema: https://refinery.systems/ontology/term
+title: Theme
+description: >-
+  One of the stylesheets that give the generated site its look. The theme chosen at build time is the default, and a visitor can switch to any other.

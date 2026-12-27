@@ -1,0 +1,4 @@
+$schema: https://refinery.systems/ontology/term
+title: Slug
+description: >-
+  The name of a repository in the generated site: its folder's name in lower case, with every character other than a letter, digit or hyphen replaced by a hyphen, and a number added when two repositories would otherwise share it. It names the repository's output folder and identifies it in metadata and the manifest.
