@@ -1,4 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>boblangley/.github:renovate-config"]
+  "extends": ["github>boblangley/.github:renovate-config"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Task version that the workflows install, which Renovate does not read from setup-task itself.",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
+      "matchStrings": ["uses: go-task/setup-task@[^\\n]+\\n\\s+with:\\n\\s+version: (?<currentValue>\\S+)"],
+      "depNameTemplate": "go-task/task",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ]
 }
