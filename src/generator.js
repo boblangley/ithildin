@@ -1,12 +1,13 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkHtml from 'remark-html';
-import { visit } from 'unist-util-visit';
 import { codeToHtml } from 'shiki';
+import { visit } from 'unist-util-visit';
+import { pageShell, rootIndexPage } from './templates.js';
 import {
   buildTree,
   ensureDir,
@@ -19,7 +20,6 @@ import {
   slugifyRepo,
   walkRepo
 } from './utils.js';
-import { pageShell, rootIndexPage } from './templates.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -72,7 +72,11 @@ function remarkRewriteLinks({ filePath, filesBase, fileSet }) {
   };
 }
 
-async function renderContent(filePath, source, { filesBase = '../files', fileSet = new Set(), shikiTheme = 'github-dark-default' } = {}) {
+async function renderContent(
+  filePath,
+  source,
+  { filesBase = '../files', fileSet = new Set(), shikiTheme = 'github-dark-default' } = {}
+) {
   if (isMarkdown(filePath)) {
     const processed = await remark()
       .use(remarkGfm)
@@ -101,12 +105,14 @@ async function renderContent(filePath, source, { filesBase = '../files', fileSet
 }
 
 function normalizeStringList(values = []) {
-  return [...new Set(
-    values
-      .filter((value) => typeof value === 'string')
-      .map((value) => value.trim())
-      .filter(Boolean)
-  )].sort((a, b) => a.localeCompare(b));
+  return [
+    ...new Set(
+      values
+        .filter((value) => typeof value === 'string')
+        .map((value) => value.trim())
+        .filter(Boolean)
+    )
+  ].sort((a, b) => a.localeCompare(b));
 }
 
 function buildRepoMetadata({ slug, name, description = '', categories = [], tags = [] }) {
@@ -128,7 +134,11 @@ function buildRepoMetadata({ slug, name, description = '', categories = [], tags
   return metadata;
 }
 
-export async function generateSite(repoPaths, outDir, { description = '', categories = [], tags = [], theme = DEFAULT_THEME } = {}) {
+export async function generateSite(
+  repoPaths,
+  outDir,
+  { description = '', categories = [], tags = [], theme = DEFAULT_THEME } = {}
+) {
   await fs.rm(outDir, { recursive: true, force: true });
   await ensureDir(outDir);
   await copyAssets(outDir, theme);
@@ -151,7 +161,7 @@ export async function generateSite(repoPaths, outDir, { description = '', catego
     const repoMetadata = buildRepoMetadata({ slug, name: repoName, description, categories, tags });
 
     await ensureDir(filesOutDir);
-    await fs.writeFile(path.join(repoOutDir, 'metadata.json'), JSON.stringify(repoMetadata, null, 2) + '\n', 'utf8');
+    await fs.writeFile(path.join(repoOutDir, 'metadata.json'), `${JSON.stringify(repoMetadata, null, 2)}\n`, 'utf8');
 
     const allFiles = await walkRepo(repoPath);
     const files = allFiles.filter((f) => !isBinary(f));
@@ -186,15 +196,13 @@ export async function generateSite(repoPaths, outDir, { description = '', catego
 
         await fs.writeFile(outputPath, page, 'utf8');
 
-        fileLinks.push(
-          `<li><a href="./files/${encodeURIComponent(outName)}">${escapeHtml(file)}</a></li>`
-        );
+        fileLinks.push(`<li><a href="./files/${encodeURIComponent(outName)}">${escapeHtml(file)}</a></li>`);
       } catch (err) {
         console.warn(`Skipping ${file}: ${err.message}`);
       }
     }
 
-    let readmeContent = '<h1 class="file-title">Files</h1><ul class="file-list">' + fileLinks.join('') + '</ul>';
+    let readmeContent = `<h1 class="file-title">Files</h1><ul class="file-list">${fileLinks.join('')}</ul>`;
     const readmeFile = allFiles.find((f) => /^readme\.md$/i.test(f));
     if (readmeFile) {
       try {
@@ -208,10 +216,7 @@ export async function generateSite(repoPaths, outDir, { description = '', catego
       sidebar: renderTree(tree, './files'),
       content: readmeContent,
       rootPath: '..',
-      breadcrumbs: [
-        { label: 'Repositories', href: '../index.html' },
-        { label: slug }
-      ],
+      breadcrumbs: [{ label: 'Repositories', href: '../index.html' }, { label: slug }],
       description,
       themes: THEMES,
       defaultTheme: theme

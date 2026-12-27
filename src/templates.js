@@ -24,9 +24,7 @@ function renderBreadcrumbs(items) {
     .map((item, index) => {
       const separator = index === 0 ? '' : '<span class="sep">/</span>';
       const label = escapeHtml(item.label);
-      const content = item.href
-        ? `<a href="${escapeHtml(item.href)}">${label}</a>`
-        : `<span>${label}</span>`;
+      const content = item.href ? `<a href="${escapeHtml(item.href)}">${label}</a>` : `<span>${label}</span>`;
 
       return `${separator}<li>${content}</li>`;
     })
@@ -73,7 +71,16 @@ function renderFooter() {
   </footer>`;
 }
 
-export function pageShell({ title, sidebar, content, rootPath = '..', breadcrumbs = [], description = '', themes = [], defaultTheme = '' }) {
+export function pageShell({
+  title,
+  sidebar,
+  content,
+  rootPath = '..',
+  breadcrumbs = [],
+  description = '',
+  themes = [],
+  defaultTheme = ''
+}) {
   const assetsPath = `${rootPath}/assets`;
   return `<!doctype html>
 <html lang="en">

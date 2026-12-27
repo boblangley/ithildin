@@ -1,31 +1,72 @@
 import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 
 const BINARY_EXTENSIONS = new Set([
-  'png', 'jpg', 'jpeg', 'gif', 'bmp', 'ico', 'webp', 'avif', 'svg',
-  'woff', 'woff2', 'ttf', 'eot', 'otf',
-  'zip', 'tar', 'gz', 'bz2', 'xz', '7z', 'rar',
-  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
-  'exe', 'dll', 'so', 'dylib', 'o', 'a',
-  'mp3', 'mp4', 'avi', 'mov', 'wav', 'flac', 'ogg', 'webm',
-  'wasm', 'pyc', 'class', 'jar',
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'bmp',
+  'ico',
+  'webp',
+  'avif',
+  'svg',
+  'woff',
+  'woff2',
+  'ttf',
+  'eot',
+  'otf',
+  'zip',
+  'tar',
+  'gz',
+  'bz2',
+  'xz',
+  '7z',
+  'rar',
+  'pdf',
+  'doc',
+  'docx',
+  'xls',
+  'xlsx',
+  'ppt',
+  'pptx',
+  'exe',
+  'dll',
+  'so',
+  'dylib',
+  'o',
+  'a',
+  'mp3',
+  'mp4',
+  'avi',
+  'mov',
+  'wav',
+  'flac',
+  'ogg',
+  'webm',
+  'wasm',
+  'pyc',
+  'class',
+  'jar'
 ]);
 
 export function slugifyRepo(repoPath) {
-  return path.basename(repoPath).toLowerCase().replace(/[^a-z0-9-]/g, '-');
+  return path
+    .basename(repoPath)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '-');
 }
 
 export async function walkRepo(rootDir) {
   try {
-    const { stdout } = await execFileAsync(
-      'git',
-      ['ls-files', '--cached', '--others', '--exclude-standard'],
-      { cwd: rootDir, maxBuffer: 10 * 1024 * 1024 }
-    );
+    const { stdout } = await execFileAsync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+      cwd: rootDir,
+      maxBuffer: 10 * 1024 * 1024
+    });
     return stdout.split('\n').filter(Boolean).sort();
   } catch {
     return walkDir(rootDir, rootDir);
@@ -63,7 +104,7 @@ export function isBinary(filePath) {
 }
 
 export function htmlFileName(filePath) {
-  return filePath.replaceAll('/', '--') + '.html';
+  return `${filePath.replaceAll('/', '--')}.html`;
 }
 
 export function escapeHtml(value) {
@@ -116,7 +157,7 @@ export function renderTree(tree, filesBase = '../files', activeFile = '', prefix
         return `<li><a${cls} href="${href}">${escapeHtml(name)}</a></li>`;
       }
 
-      const isAncestor = activeFile.startsWith(currentPath + '/');
+      const isAncestor = activeFile.startsWith(`${currentPath}/`);
       return `<li x-data="{open:${isAncestor}}"><button class="folder-toggle" @click="open=!open">\u{1F4C1} ${escapeHtml(name)}</button><ul x-show="open" class="folder-children">${childHtml}</ul></li>`;
     })
     .join('');

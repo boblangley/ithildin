@@ -4,9 +4,7 @@
   "description": "Manifest consumed by the root Ithildin index page.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "repositories"
-  ],
+  "required": ["repositories"],
   "properties": {
     "repositories": {
       "type": "array",
@@ -14,10 +12,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "slug",
-          "name"
-        ],
+        "required": ["slug", "name"],
         "properties": {
           "slug": {
             "type": "string",

@@ -40,10 +40,7 @@ for (const file of required) {
 }
 
 // Verify a file page has correct asset links
-const samplePage = await fs.readFile(
-  path.join(tempOut, slug, 'files', 'src--cli.js.html'),
-  'utf8'
-);
+const samplePage = await fs.readFile(path.join(tempOut, slug, 'files', 'src--cli.js.html'), 'utf8');
 
 if (!samplePage.includes('../../assets/site.css')) {
   console.error('FAIL: asset link to site.css not found in file page');
