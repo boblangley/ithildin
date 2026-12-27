@@ -1,94 +1,83 @@
+[![CI](https://github.com/boblangley/ithildin/actions/workflows/ci.yml/badge.svg)](https://github.com/boblangley/ithildin/actions/workflows/ci.yml)
+
 # Ithildin
 
-Ithildin is a CLI-first static site generator that turns one or more git repositories into a self-contained HTML documentation and source browser.
+Generate a static site from a git repository.
+
+Browse the code and documentation of one or more repositories as static HTML that any static host can serve.
 
 ## Features
 
-- Root SPA index that loads repository metadata from `manifest.json`
-- File tree navigation with Alpine.js-powered expand/collapse behavior
-- Syntax-highlighted source rendering via Shiki
-- Markdown rendering via Remark + `remark-gfm` (tables, task lists, strikethrough, autolinks)
-- 5 visual themes: **parchment** (default), **obsidian**, **arctic**, **ember**, **terminal**
-- Client-side theme switcher with localStorage persistence
-- Bundled GitHub Action for build + artifact upload
-- Generated `manifest.schema.json` to document the expected manifest shape
-- Generated per-repository `metadata.json` files for manifest aggregation workflows
+- A file tree for each repository, with syntax-highlighted source and rendered GitHub-flavored Markdown
+- Several repositories in one site, grouped by category on an index page
+- Five themes: **parchment** (default), **obsidian**, **arctic**, **ember** and **terminal**, which visitors can switch between
+- A `metadata.json` file for each repository and a JSON schema for the manifest, so you can assemble the index however you like
+- A GitHub Action that builds the site and uploads it as a workflow artifact
+
+## Install
+
+From GitHub Packages, which asks for a classic personal access token with `read:packages` as the password when you log in:
+
+```sh
+npm login --scope=@boblangley --auth-type=legacy --registry=https://npm.pkg.github.com
+npm install --global @boblangley/ithildin
+```
+
+As a GitHub Action, in a workflow step (see the [action's README](ithildin-action/README.md)):
+
+```yaml
+- uses: boblangley/ithildin/ithildin-action@main
+```
+
+From source:
+
+```sh
+git clone https://github.com/boblangley/ithildin.git
+cd ithildin
+npm ci --omit=dev
+```
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org) 22 or later.
+- [Git](https://git-scm.com), so that files your repository ignores are left out of the site.
+
+## Quickstart
+
+This builds the site for Ithildin's own source. Open `dist/ithildin/index.html` in a browser when it finishes.
+
+```sh
+git clone https://github.com/boblangley/ithildin.git
+cd ithildin
+npm ci --omit=dev
+node bin/ithildin.js --repo . --out dist
+```
+
+> [!WARNING]
+> Ithildin deletes the `--out` folder before it writes to it. Never point `--out` at a folder that holds anything you want to keep.
 
 ## Usage
 
-```bash
-npm install
-node ./bin/ithildin.js --repo . --out ./dist
+```sh
+ithildin --repo <path> [--repo <path> ...] --out <folder> [options]
 ```
 
-For this repository, `npm run build:dist` rebuilds `dist/` and writes `dist/manifest.json` automatically using metadata from `package.json`.
+| Option | Sets |
+|---|---|
+| `--repo <path>` | A repository to include; repeat it for several |
+| `--out <path>` | The folder to write the site to, which is deleted first |
+| `--theme <name>` | The default theme: `parchment`, `obsidian`, `arctic`, `ember` or `terminal` |
+| `--description <text>` | The repository description written to `metadata.json` |
+| `--categories <json-array-or-csv>`, `--category <name>` | Categories for the repository |
+| `--tags <json-array-or-csv>`, `--tag <name>` | Tags for the repository |
 
-CLI options:
+## The repository index
 
-- `--repo <path>` (repeatable)
-- `--out <path>`
-- `--theme <name>` — visual theme (`parchment`, `obsidian`, `arctic`, `ember`, `terminal`)
-- `--description <text>`
-- `--categories <json-array-or-csv>`
-- `--category <name>` (repeatable)
-- `--tags <json-array-or-csv>`
-- `--tag <name>` (repeatable)
+The generated root `index.html` reads `manifest.json` from the same folder, groups repositories by category, and shows `No repositories found.` when the manifest is missing or invalid. The CLI does not write `manifest.json`: it writes `<slug>/metadata.json` for each repository, and `manifest.schema.json` to describe the manifest you assemble from them. Browsers block the index from reading the manifest over `file://`, so serve the folder to use it.
 
-Example with multiple repos:
+## Credits
 
-```bash
-ithildin --repo ./repo-a --repo ./repo-b --out ./dist --theme obsidian
-```
-
-The generated root `index.html` is a small client-side app. It attempts to fetch `manifest.json`, groups repositories by category when categories are present, and shows `No repositories found.` when the manifest is missing or invalid. Visitors can switch themes at any time via the theme switcher dropdown.
-
-Each generated repository also includes `<slug>/metadata.json`, containing `slug`, `name`, `description`, `categories`, and `tags`. This is intended as source material for whatever aggregation process users build to produce the shared `manifest.json`.
-
-Ithildin writes `manifest.schema.json` into the output directory. Users can generate `manifest.json` however they want, as long as it matches the schema.
-
-If you want a repository-local shortcut like this project uses, add an `ithildin` block to `package.json`:
-
-```json
-{
-  "ithildin": {
-    "theme": "parchment",
-    "categories": ["tools", "documentation"],
-    "tags": ["git", "source-code"]
-  }
-}
-```
-
-## Development
-
-```bash
-npm install
-npm test
-```
-
-## GitHub Action
-
-A composite action is available — see the [action README](ithildin-action/README.md) for details.
-
-Example workflow:
-
-```yaml
-name: Build docs site
-on:
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./ithildin-action
-        with:
-          repository: .
-          description: Static site generator for browsing git repositories.
-          categories: '["tools","documentation"]'
-          tags: '["git","source-code"]'
-          theme: parchment
-          output: dist
-```
-
-Generated output is static and can be deployed to GitHub Pages or any static host.
+- [Shiki](https://shiki.style) highlights source code.
+- [remark](https://github.com/remarkjs/remark), [remark-gfm](https://github.com/remarkjs/remark-gfm) and [remark-html](https://github.com/remarkjs/remark-html) render Markdown.
+- [Alpine.js](https://alpinejs.dev) drives the file tree.
+- The themes load their fonts from [Google Fonts](https://fonts.google.com).
