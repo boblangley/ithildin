@@ -1,6 +1,5 @@
 import path from 'node:path';
-import process from 'node:process';
-import { generateSite, THEMES, DEFAULT_THEME } from './generator.js';
+import { DEFAULT_THEME, generateSite, THEMES } from './generator.js';
 
 function parseStringList(value, optionName) {
   const input = value.trim();
@@ -18,7 +17,10 @@ function parseStringList(value, optionName) {
     }
   }
 
-  return input.split(',').map((item) => item.trim()).filter(Boolean);
+  return input
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function parseArgs(argv) {
@@ -134,7 +136,9 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`ithildin\n\nUsage:\n  ithildin --repo <path> [--repo <path2> ...] --out <dist> [options]\n\nOptions:\n  --repo         Repository path (repeatable)\n  --out          Output directory\n  --theme        Visual theme (${THEMES.join(', ')}) [default: ${DEFAULT_THEME}]\n  --description  Repository description written to metadata.json\n  --categories   Repository categories as a JSON array or comma-separated list\n  --category     Single repository category (repeatable)\n  --tags         Repository tags as a JSON array or comma-separated list\n  --tag          Single repository tag (repeatable)\n  -h, --help     Show help`);
+  console.log(
+    `ithildin\n\nUsage:\n  ithildin --repo <path> [--repo <path2> ...] --out <dist> [options]\n\nOptions:\n  --repo         Repository path (repeatable)\n  --out          Output directory\n  --theme        Visual theme (${THEMES.join(', ')}) [default: ${DEFAULT_THEME}]\n  --description  Repository description written to metadata.json\n  --categories   Repository categories as a JSON array or comma-separated list\n  --category     Single repository category (repeatable)\n  --tags         Repository tags as a JSON array or comma-separated list\n  --tag          Single repository tag (repeatable)\n  -h, --help     Show help`
+  );
 }
 
 export async function runCli(argv) {
