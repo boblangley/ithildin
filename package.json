@@ -42,7 +42,7 @@
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "remark-html": "^16.0.1",
-    "shiki": "^1.22.2",
+    "shiki": "^4.0.0",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
