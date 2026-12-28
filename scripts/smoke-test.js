@@ -39,8 +39,13 @@ for (const file of required) {
   }
 }
 
-// Verify a file page has correct asset links
+// Verify a source page is highlighted and has correct asset links.
 const samplePage = await fs.readFile(path.join(tempOut, slug, 'files', 'src--cli.js.html'), 'utf8');
+
+if (!samplePage.includes('<pre class="shiki ') || !samplePage.includes('data-line="1"')) {
+  console.error('FAIL: Shiki highlighting or line markup missing from source page');
+  failed = true;
+}
 
 if (!samplePage.includes('../../assets/site.css')) {
   console.error('FAIL: asset link to site.css not found in file page');
