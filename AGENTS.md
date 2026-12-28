@@ -4,14 +4,10 @@ A static site generator that turns one or more git repositories into a browsable
 
 ## Why this exists
 
-*Draft for the owner's approval.*
-
 - Read and share a repository's code and documentation without a code hosting service or an application server.
 - Show several repositories together as one site.
 
 ## Outcomes
-
-*Draft for the owner's approval.*
 
 - One command, or one GitHub Action step, turns repositories into static files that any static host can serve.
 - Source files are syntax-highlighted, and Markdown renders as GitHub-flavored Markdown with links between files working.
